@@ -1,6 +1,6 @@
 # FocusList
 
-A two-screen Flutter todo app demonstrating theme settings, navigation, animation, and state management.
+Two-screen Flutter todo app.
 
 ## Screens
 
