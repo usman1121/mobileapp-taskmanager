@@ -36,5 +36,5 @@ flutter run
 ## AI Usage & Justification
 
 - **Tools Used**: Antigravity AI coding assistant.
-- **How AI Was Used**: Used to scaffold the Flutter project structure, state layer, two screens, route transitions, and example unit/widget tests.
-- **Justification**: AI accelerated boilerplate setup while keeping the app dependency-light and easy to follow.
+- **How AI Was Used**: AI helped write the Flutter and Dart code for the project, including the screens, navigation, state management, animations, and tests.
+- **Justification**: My goal is to learn mobile development concepts and how a mobile app is structured. I used AI to handle much of the Flutter and Dart coding so I could focus on those concepts instead of on Dart syntax and implementation details.
