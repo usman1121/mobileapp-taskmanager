@@ -16,4 +16,4 @@ flutter run
 
 ## AI use
 
-I used Antigravity AI to help write the Flutter and Dart code so I could focus on learning mobile development concepts rather than Dart syntax and implementation details.
+I used the Antigravity AI coding assistant to write much of the Flutter and Dart code, including the two screens, navigation, theme settings, animations, state management, and tests. My goal is to learn mobile development concepts and how a mobile app is structured, so AI helped me focus on those topics instead of Dart syntax and implementation details.
