@@ -27,6 +27,7 @@ class TodoListScreen extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: const Text('Task deleted'),
+          persist: false,
           action: SnackBarAction(
             label: 'UNDO',
             onPressed: () => controller.undoDelete(record),
