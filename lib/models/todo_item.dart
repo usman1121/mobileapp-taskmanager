@@ -19,6 +19,7 @@ class TodoItem {
     required this.id,
     required this.title,
     this.notes = '',
+    this.dueDate,
     this.isDone = false,
     this.priority = TodoPriority.medium,
     required this.createdAt,
@@ -28,6 +29,7 @@ class TodoItem {
   final String id;
   final String title;
   final String notes;
+  final DateTime? dueDate;
   final bool isDone;
   final TodoPriority priority;
   final DateTime createdAt;
@@ -38,6 +40,8 @@ class TodoItem {
     String? id,
     String? title,
     String? notes,
+    DateTime? dueDate,
+    bool clearDueDate = false,
     bool? isDone,
     TodoPriority? priority,
     DateTime? createdAt,
@@ -47,6 +51,7 @@ class TodoItem {
       id: id ?? this.id,
       title: title ?? this.title,
       notes: notes ?? this.notes,
+      dueDate: clearDueDate ? null : (dueDate ?? this.dueDate),
       isDone: isDone ?? this.isDone,
       priority: priority ?? this.priority,
       createdAt: createdAt ?? this.createdAt,
@@ -61,6 +66,7 @@ class TodoItem {
         other.id == id &&
         other.title == title &&
         other.notes == notes &&
+        other.dueDate == dueDate &&
         other.isDone == isDone &&
         other.priority == priority &&
         other.createdAt == createdAt &&
@@ -72,6 +78,7 @@ class TodoItem {
         id,
         title,
         notes,
+        dueDate,
         isDone,
         priority,
         createdAt,

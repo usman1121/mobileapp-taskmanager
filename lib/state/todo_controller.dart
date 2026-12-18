@@ -85,6 +85,7 @@ class TodoController extends ChangeNotifier {
   TodoItem addTodo({
     required String title,
     String notes = '',
+    DateTime? dueDate,
     TodoPriority priority = TodoPriority.medium,
   }) {
     final trimmedTitle = title.trim();
@@ -97,6 +98,7 @@ class TodoController extends ChangeNotifier {
       id: 'todo_${now.microsecondsSinceEpoch}_${_nextIdCounter++}',
       title: trimmedTitle,
       notes: notes.trim(),
+      dueDate: dueDate,
       priority: priority,
       createdAt: now,
       updatedAt: now,
@@ -112,6 +114,8 @@ class TodoController extends ChangeNotifier {
     required String id,
     required String title,
     String notes = '',
+    DateTime? dueDate,
+    bool clearDueDate = false,
     TodoPriority priority = TodoPriority.medium,
   }) {
     final trimmedTitle = title.trim();
@@ -125,6 +129,8 @@ class TodoController extends ChangeNotifier {
     _items[index] = _items[index].copyWith(
       title: trimmedTitle,
       notes: notes.trim(),
+      dueDate: dueDate,
+      clearDueDate: clearDueDate,
       priority: priority,
       updatedAt: DateTime.now(),
     );

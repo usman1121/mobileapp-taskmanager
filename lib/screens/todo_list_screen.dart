@@ -10,18 +10,25 @@ import '../widgets/todo_card.dart';
 class TodoListScreen extends StatelessWidget {
   const TodoListScreen({super.key});
 
-  void _openTaskForm(BuildContext context, {String? todoId}) {
-    Navigator.of(context)
-        .pushNamed(AppRoutes.taskForm, arguments: TaskFormArgs(todoId: todoId));
+  Future<void> _openTaskForm(
+    BuildContext context,
+    TodoController controller, {
+    String? todoId,
+  }) async {
+    final routeName =
+        todoId == null ? AppRoutes.todoNew : AppRoutes.todoDetail(todoId);
+    final result = await Navigator.of(context).pushNamed<Object?>(routeName);
+    if (!context.mounted) return;
+    if (result is DeletedTodoRecord) {
+      _showUndoSnackBar(context, controller, result);
+    }
   }
 
-  void _deleteTask(
+  void _showUndoSnackBar(
     BuildContext context,
     TodoController controller,
-    TodoItem item,
+    DeletedTodoRecord record,
   ) {
-    final record = controller.deleteTodo(item.id);
-    if (record == null) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
@@ -34,6 +41,16 @@ class TodoListScreen extends StatelessWidget {
           ),
         ),
       );
+  }
+
+  void _deleteTask(
+    BuildContext context,
+    TodoController controller,
+    TodoItem item,
+  ) {
+    final record = controller.deleteTodo(item.id);
+    if (record == null) return;
+    _showUndoSnackBar(context, controller, record);
   }
 
   @override
@@ -136,7 +153,7 @@ class TodoListScreen extends StatelessWidget {
                   child: items.isEmpty && total == 0
                       ? _EmptyTasks(
                           key: const ValueKey('empty'),
-                          onAdd: () => _openTaskForm(context),
+                          onAdd: () => _openTaskForm(context, controller),
                         )
                       : items.isEmpty
                       ? Center(
@@ -160,8 +177,11 @@ class TodoListScreen extends StatelessWidget {
                               key: ValueKey(item.id),
                               item: item,
                               onToggle: () => controller.toggleTodo(item.id),
-                              onEdit: () =>
-                                  _openTaskForm(context, todoId: item.id),
+                              onEdit: () => _openTaskForm(
+                                context,
+                                controller,
+                                todoId: item.id,
+                              ),
                               onDelete: () =>
                                   _deleteTask(context, controller, item),
                             );
@@ -174,7 +194,7 @@ class TodoListScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openTaskForm(context),
+        onPressed: () => _openTaskForm(context, controller),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add task'),
       ),
@@ -216,7 +236,7 @@ class _EmptyTasks extends StatelessWidget {
             TextButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add your first task'),
+              label: const Text('Add your first todo'),
             ),
           ],
         ),

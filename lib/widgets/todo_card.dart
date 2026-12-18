@@ -48,28 +48,12 @@ class TodoCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
             child: Row(
               children: [
-                Semantics(
-                  button: true,
-                  checked: item.isDone,
-                  label: item.isDone
+                Checkbox(
+                  value: item.isDone,
+                  onChanged: (_) => onToggle(),
+                  semanticLabel: item.isDone
                       ? 'Mark task as active'
                       : 'Mark task as done',
-                  child: IconButton(
-                    tooltip: item.isDone ? 'Mark active' : 'Mark complete',
-                    onPressed: onToggle,
-                    icon: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      transitionBuilder: (child, animation) =>
-                          ScaleTransition(scale: animation, child: child),
-                      child: Icon(
-                        item.isDone
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        key: ValueKey(item.isDone),
-                        color: item.isDone ? colors.primary : colors.outline,
-                      ),
-                    ),
-                  ),
                 ),
                 const SizedBox(width: 4),
                 Expanded(
@@ -99,6 +83,29 @@ class TodoCard extends StatelessWidget {
                           ),
                         ),
                       ],
+                      if (item.dueDate != null) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 13,
+                              color: colors.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatMediumDate(item.dueDate!),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -106,7 +113,7 @@ class TodoCard extends StatelessWidget {
                   tooltip: 'Delete task',
                   onPressed: onDelete,
                   icon: Icon(
-                    Icons.close_rounded,
+                    Icons.delete_outline_rounded,
                     color: colors.onSurfaceVariant,
                   ),
                 ),

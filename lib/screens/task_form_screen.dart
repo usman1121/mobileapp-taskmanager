@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_scope.dart';
 
-/// Screen 2: Dedicated Add / Edit task screen reached via named routing.
+/// Screen 2: Dedicated Add / Edit todo screen reached via named routing.
 class TaskFormScreen extends StatefulWidget {
   const TaskFormScreen({super.key, this.todoId});
 
-  /// Non-null when editing an existing task; null when creating a new one.
+  /// Non-null when editing an existing todo; null when creating a new one.
   final String? todoId;
 
   @override
@@ -17,6 +17,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _notesController;
+  DateTime? _dueDate;
   bool _initialized = false;
   bool _missingTask = false;
 
@@ -42,6 +43,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       } else {
         _titleController.text = existing.title;
         _notesController.text = existing.notes;
+        _dueDate = existing.dueDate;
       }
     }
   }
@@ -53,6 +55,26 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     super.dispose();
   }
 
+  Future<void> _pickDueDate() async {
+    final now = DateTime.now();
+    final initial = _dueDate ?? DateTime(now.year, now.month, now.day);
+    final firstDate = DateTime(2000);
+    final lastDate = DateTime(2100);
+    final clampedInitial = initial.isBefore(firstDate)
+        ? firstDate
+        : (initial.isAfter(lastDate) ? lastDate : initial);
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: clampedInitial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (picked != null && mounted) {
+      setState(() => _dueDate = picked);
+    }
+  }
+
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -62,14 +84,23 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         id: widget.todoId!,
         title: _titleController.text,
         notes: _notesController.text,
+        dueDate: _dueDate,
+        clearDueDate: _dueDate == null,
       );
     } else {
       controller.addTodo(
         title: _titleController.text,
         notes: _notesController.text,
+        dueDate: _dueDate,
       );
     }
     Navigator.of(context).pop();
+  }
+
+  void _delete() {
+    if (widget.todoId == null) return;
+    final record = AppScope.todosOf(context).deleteTodo(widget.todoId!);
+    Navigator.of(context).pop(record);
   }
 
   @override
@@ -79,7 +110,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
     if (_missingTask) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Task Unavailable')),
+        appBar: AppBar(title: const Text('Todo not found')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -88,7 +119,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               children: [
                 const Icon(Icons.error_outline_rounded, size: 48),
                 const SizedBox(height: 12),
-                const Text('This task could not be found.'),
+                const Text('Todo not found'),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
@@ -101,8 +132,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       );
     }
 
+    final dueDateLabel = _dueDate == null
+        ? 'No due date'
+        : MaterialLocalizations.of(context).formatMediumDate(_dueDate!);
+
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Edit Task' : 'New Task')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Todo' : 'New Todo')),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -122,13 +157,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 textInputAction: TextInputAction.next,
                 maxLength: 80,
                 decoration: const InputDecoration(
-                  labelText: 'Task title',
+                  labelText: 'Title',
                   hintText: 'e.g., Buy groceries',
                   prefixIcon: Icon(Icons.task_alt_rounded),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a task title.';
+                    return 'Please enter a title.';
                   }
                   return null;
                 },
@@ -141,7 +176,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 maxLength: 240,
                 textInputAction: TextInputAction.newline,
                 decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
+                  labelText: 'Note (optional)',
                   hintText: 'Add helpful context or subtasks...',
                   alignLabelWithHint: true,
                   prefixIcon: Padding(
@@ -150,20 +185,67 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
-              FilledButton.icon(
-                onPressed: _save,
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+              const SizedBox(height: 16),
+              InkWell(
+                onTap: _pickDueDate,
+                borderRadius: BorderRadius.circular(12),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: 'Due date (optional)',
+                    prefixIcon: const Icon(Icons.calendar_today_rounded),
+                    suffixIcon: _dueDate == null
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear due date',
+                            onPressed: () => setState(() => _dueDate = null),
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: Text(
+                    dueDateLabel,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: _dueDate == null
+                          ? colors.onSurfaceVariant
+                          : colors.onSurface,
+                    ),
                   ),
                 ),
-                icon: Icon(
-                  _isEditing ? Icons.check_rounded : Icons.add_task_rounded,
-                ),
-                label: Text(_isEditing ? 'Save Changes' : 'Create Task'),
               ),
+              const SizedBox(height: 32),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _titleController,
+                builder: (context, value, _) {
+                  final hasTitle = value.text.trim().isNotEmpty;
+                  return FilledButton.icon(
+                    onPressed: hasTitle ? _save : null,
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Save'),
+                  );
+                },
+              ),
+              if (_isEditing) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _delete,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.error,
+                    side: BorderSide(color: colors.error),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: const Text('Delete'),
+                ),
+              ],
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),

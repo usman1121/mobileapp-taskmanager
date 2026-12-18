@@ -6,7 +6,10 @@ import '../screens/todo_list_screen.dart';
 /// Named route constants for the 2-screen application.
 abstract final class AppRoutes {
   static const String home = '/';
+  static const String todoNew = '/todo/new';
   static const String taskForm = '/task';
+
+  static String todoDetail(String id) => '/todo/${Uri.encodeComponent(id)}';
 }
 
 /// Typed navigation arguments for [TaskFormScreen].
@@ -20,26 +23,45 @@ class TaskFormArgs {
 
 /// Centralized route generator with custom animated page transitions.
 abstract final class AppRouter {
+  static const String _todoPrefix = '/todo/';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    switch (settings.name) {
-      case AppRoutes.home:
-        return _buildFadeRoute(
-          const TodoListScreen(),
-          settings,
-        );
-
-      case AppRoutes.taskForm:
-        final args = settings.arguments is TaskFormArgs
-            ? settings.arguments as TaskFormArgs
-            : null;
-        return _buildSlideFadeRoute(
-          TaskFormScreen(todoId: args?.todoId),
-          settings,
-        );
-
-      default:
-        return onUnknownRoute(settings);
+    final name = settings.name;
+    if (name == AppRoutes.home) {
+      return _buildFadeRoute(
+        const TodoListScreen(),
+        settings,
+      );
     }
+
+    if (name == AppRoutes.todoNew) {
+      return _buildSlideFadeRoute(
+        const TaskFormScreen(),
+        settings,
+      );
+    }
+
+    if (name != null && name.startsWith(_todoPrefix)) {
+      final rawId = name.substring(_todoPrefix.length);
+      if (rawId.isNotEmpty) {
+        return _buildSlideFadeRoute(
+          TaskFormScreen(todoId: Uri.decodeComponent(rawId)),
+          settings,
+        );
+      }
+    }
+
+    if (name == AppRoutes.taskForm) {
+      final args = settings.arguments is TaskFormArgs
+          ? settings.arguments as TaskFormArgs
+          : null;
+      return _buildSlideFadeRoute(
+        TaskFormScreen(todoId: args?.todoId),
+        settings,
+      );
+    }
+
+    return onUnknownRoute(settings);
   }
 
   static Route<dynamic> onUnknownRoute(RouteSettings settings) {
